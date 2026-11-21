@@ -1,9 +1,7 @@
 name: "Quran Challenge Shorts Autopilot (Iraq, Algeria, Egypt)"
 
 on:
-  schedule:
-    # Daily at 19:00 UTC = 22:00 Iraq / 21:00 Egypt / 20:00 Algeria (Peak Evening Surge)
-    - cron: '0 19 * * *'
+  # Automated schedule disabled by user request. Only manual dispatch is allowed.
   workflow_dispatch:
     inputs:
       mode:
