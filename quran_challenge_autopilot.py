@@ -293,31 +293,23 @@ FFMPEG_BIN = get_ffmpeg_exe()
 # Font Management (Auto-Download)
 # ---------------------------------------------------------------------------
 AMIRI_FONT_PATH = FONTS_DIR / "Amiri-Bold.ttf"
-CAIRO_FONT_PATH = FONTS_DIR / "Cairo-Bold.ttf"
-SCHEHERAZADE_FONT_PATH = FONTS_DIR / "ScheherazadeNew-Bold.ttf"
+VAZIRMATN_FONT_PATH = BASE_DIR / "Vazirmatn-Bold.ttf"
+UI_FONT_PATH = VAZIRMATN_FONT_PATH
 
 def ensure_fonts():
-    """Ensures Amiri-Bold, Cairo-Bold, and ScheherazadeNew-Bold fonts are present in assets/fonts/."""
-    urls = {
-        AMIRI_FONT_PATH: "https://github.com/google/fonts/raw/main/ofl/amiri/Amiri-Bold.ttf",
-        CAIRO_FONT_PATH: "https://github.com/google/fonts/raw/main/ofl/cairo/Cairo%5Bslnt%2Cwght%5D.ttf",
-        SCHEHERAZADE_FONT_PATH: "https://github.com/google/fonts/raw/main/ofl/scheherazadenew/ScheherazadeNew-Bold.ttf"
-    }
-    for path, url in urls.items():
-        if not path.exists() or path.stat().st_size < 1000:
-            print(f"[Fonts] Downloading {path.name}...")
-            try:
-                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-                with urllib.request.urlopen(req, timeout=30) as resp, open(path, "wb") as f:
-                    f.write(resp.read())
-                print(f"[Fonts] Downloaded {path.name} successfully ({path.stat().st_size} bytes).")
-            except Exception as e:
-                print(f"[Fonts Warning] Failed to download {path.name}: {e}")
-                # Fallback to bundled font if available
-                bundled_vazir = BASE_DIR / "Vazirmatn-Bold.ttf"
-                if bundled_vazir.exists():
-                    shutil.copy(bundled_vazir, path)
-                    print(f"[Fonts] Fallback: copied Vazirmatn-Bold to {path.name}")
+    """Ensures Amiri-Bold (Quranic font) and Vazirmatn-Bold (High-CTR UI font) are present and verified."""
+    if not AMIRI_FONT_PATH.exists() or AMIRI_FONT_PATH.stat().st_size < 1000:
+        print(f"[Fonts] Downloading {AMIRI_FONT_PATH.name}...")
+        try:
+            url = "https://github.com/google/fonts/raw/main/ofl/amiri/Amiri-Bold.ttf"
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=30) as resp, open(AMIRI_FONT_PATH, "wb") as f:
+                f.write(resp.read())
+            print(f"[Fonts] Downloaded {AMIRI_FONT_PATH.name} successfully.")
+        except Exception as e:
+            print(f"[Fonts Warning] Failed to download {AMIRI_FONT_PATH.name}: {e}")
+            if VAZIRMATN_FONT_PATH.exists():
+                shutil.copy(VAZIRMATN_FONT_PATH, AMIRI_FONT_PATH)
 
 # ---------------------------------------------------------------------------
 # Module A: Headless & Local YouTube OAuth
@@ -732,7 +724,7 @@ def render_quiz_frame(
     ensure_fonts()
     quran_font_to_use = AMIRI_FONT_PATH
     
-    font_badge = ImageFont.truetype(str(CAIRO_FONT_PATH), 36)
+    font_badge = ImageFont.truetype(str(UI_FONT_PATH), 36)
     font_verse = ImageFont.truetype(str(quran_font_to_use), 56)
 
     canvas = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
@@ -741,7 +733,7 @@ def render_quiz_frame(
     # 1. Top Badges (y = 110..245)
     # Channel Mini Handle
     handle_txt = reshape_arabic("@islamrazekhoshabkhte  |  نور القرآن")
-    font_handle = ImageFont.truetype(str(CAIRO_FONT_PATH), 24)
+    font_handle = ImageFont.truetype(str(UI_FONT_PATH), 24)
     b_h = font_handle.getbbox(handle_txt)
     draw.text(((1080 - (b_h[2] - b_h[0])) // 2, 110), handle_txt, font=font_handle, fill=(203, 213, 225, 220))
 
@@ -767,7 +759,7 @@ def render_quiz_frame(
     rx = (1080 - rec_w) // 2
     ry = cy + 20
     draw.rounded_rectangle([rx, ry, rx + rec_w, ry + rec_h], radius=26, fill=(15, 35, 30, 210), outline=(212, 175, 55, 140), width=1)
-    font_rec = ImageFont.truetype(str(CAIRO_FONT_PATH), 26)
+    font_rec = ImageFont.truetype(str(UI_FONT_PATH), 26)
     r_txt = reshape_arabic(f"🎙️ {reciter_display}")
     br = font_rec.getbbox(r_txt)
     draw.text((rx + (rec_w - (br[2] - br[0])) // 2, ry + 10), r_txt, font=font_rec, fill=(253, 224, 71, 255))
@@ -810,14 +802,14 @@ def render_quiz_frame(
         dy = mid_y + 36
         draw.ellipse([dx - 4, dy - 4, dx + dial_dia + 4, dy + dial_dia + 4], fill=(234, 179, 8, 120))
         draw.ellipse([dx, dy, dx + dial_dia, dy + dial_dia], fill=(185, 28, 28, 255), outline=(255, 255, 255, 255), width=3)
-        font_dial = ImageFont.truetype(str(CAIRO_FONT_PATH), 54)
+        font_dial = ImageFont.truetype(str(UI_FONT_PATH), 54)
         d_txt = str(countdown_number)
         db = font_dial.getbbox(d_txt)
         draw.text((dx + (dial_dia - (db[2] - db[0])) // 2, dy + 14), d_txt, font=font_dial, fill=(255, 255, 255, 255))
 
         # Urgent Prompt Banner
         p_txt = reshape_arabic("⚡ اكتب إجابتك في التعليقات قبل انتهاء الوقت! ⚡")
-        font_p = ImageFont.truetype(str(CAIRO_FONT_PATH), 28)
+        font_p = ImageFont.truetype(str(UI_FONT_PATH), 28)
         pb = font_p.getbbox(p_txt)
         draw.text(((1080 - (pb[2] - pb[0])) // 2 + 2, dy + dial_dia + 18), p_txt, font=font_p, fill=(0, 0, 0, 200))
         draw.text(((1080 - (pb[2] - pb[0])) // 2, dy + dial_dia + 16), p_txt, font=font_p, fill=(253, 224, 71, 255))
@@ -828,7 +820,7 @@ def render_quiz_frame(
         rx = (1080 - r_box_w) // 2
         ry = mid_y + 35
         draw_luxury_box(draw, rx, ry, r_box_w, r_box_h, radius=43, fill_color=(13, 148, 100, 255), border_color=(74, 222, 128, 255), border_w=3)
-        font_rev = ImageFont.truetype(str(CAIRO_FONT_PATH), 38)
+        font_rev = ImageFont.truetype(str(UI_FONT_PATH), 38)
         rev_txt = reshape_arabic(f"✓ الإجابة الصحيحة  ({sub_note})")
         rvb = font_rev.getbbox(rev_txt)
         draw.text((rx + (r_box_w - (rvb[2] - rvb[0])) // 2, ry + 18), rev_txt, font=font_rev, fill=(255, 255, 255, 255))
@@ -839,7 +831,7 @@ def render_quiz_frame(
         gx = (1080 - g_w) // 2
         gy = mid_y + 45
         draw.rounded_rectangle([gx, gy, gx + g_w, gy + g_h], radius=34, fill=(10, 28, 24, 210), outline=(212, 175, 55, 180), width=2)
-        font_g = ImageFont.truetype(str(CAIRO_FONT_PATH), 28)
+        font_g = ImageFont.truetype(str(UI_FONT_PATH), 28)
         g_txt = reshape_arabic("🎧 استمع جيداً واختر الإجابة الصحيحة")
         gb = font_g.getbbox(g_txt)
         draw.text((gx + (g_w - (gb[2] - gb[0])) // 2, gy + 14), g_txt, font=font_g, fill=(253, 224, 71, 255))
@@ -851,7 +843,7 @@ def render_quiz_frame(
     opt_gap = 26
     letters = ["أ", "ب", "ج"]
     font_opt = ImageFont.truetype(str(AMIRI_FONT_PATH), 40)
-    font_let = ImageFont.truetype(str(CAIRO_FONT_PATH), 36)
+    font_let = ImageFont.truetype(str(UI_FONT_PATH), 36)
 
     for i, opt_text in enumerate(options):
         oy = opt_y + i * (opt_h + opt_gap)
